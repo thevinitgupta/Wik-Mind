@@ -87,10 +87,11 @@ public class DefaultProcessingJobProcessor implements ProcessingJobProcessor {
                     throw new LeaseLostException();
                 }
                 StageExecutor executor = executors.get(stage);
-                if (executor != null) {
-                    log.info("Running stage {} (attempt {})", stage, context.attempt());
-                    executor.execute(context);
+                if (executor == null) {
+                    throw new IllegalStateException("No StageExecutor registered for " + stage);
                 }
+                log.info("Running stage {} (attempt {})", stage, context.attempt());
+                executor.execute(context);
             }
         } catch (LeaseLostException e) {
             throw e;

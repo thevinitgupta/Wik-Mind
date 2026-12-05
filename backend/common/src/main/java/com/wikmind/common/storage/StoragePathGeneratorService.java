@@ -15,6 +15,14 @@ public class StoragePathGeneratorService {
         return String.format("workspaces/%s/sources/%s/original.%s", workspaceId, sourceId, extension);
     }
 
+    public String derived(UUID workspaceId, UUID sourceVersionId, String filename) {
+        if (filename == null || filename.isBlank() || filename.contains("/") || filename.contains("\\")
+                || filename.equals(".") || filename.equals("..")) {
+            throw new IllegalArgumentException("Derived artifact filename must be a simple filename");
+        }
+        return String.format("workspaces/%s/sources/%s/derived/%s", workspaceId, sourceVersionId, filename);
+    }
+
     private String getExtension(String filename) {
         if (filename == null) {
             return "";

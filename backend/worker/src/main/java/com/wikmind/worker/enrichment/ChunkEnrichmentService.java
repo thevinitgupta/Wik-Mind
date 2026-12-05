@@ -41,7 +41,8 @@ public class ChunkEnrichmentService {
                 repository.failed(chunk.id());
             }
         }
-        double ratio = chunks.isEmpty() ? 0 : (double) failures / chunks.size();
+        int total = Math.max(repository.total(sourceVersionId), chunks.size());
+        double ratio = total == 0 ? 0 : (double) failures / total;
         return new EnrichmentBatchResult(chunks.size(), failures, ratio > maxFailureRatio);
     }
 

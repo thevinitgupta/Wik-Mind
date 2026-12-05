@@ -33,6 +33,20 @@ public class KnowledgeChunkRepository {
                 .list();
     }
 
+    public void skipPending(UUID sourceVersionId) {
+        jdbc.sql("""
+                        UPDATE document_chunks SET knowledge_extracted_at = now()
+                        WHERE source_version_id = :sourceVersionId AND knowledge_extracted_at IS NULL
+                        """)
+                .param("sourceVersionId", sourceVersionId)
+                .update();
+    }
+
+    public int total(UUID sourceVersionId) {
+        return jdbc.sql("SELECT count(*) FROM document_chunks WHERE source_version_id = :sourceVersionId")
+                .param("sourceVersionId", sourceVersionId).query(Integer.class).single();
+    }
+
     @Transactional
     public void persist(KnowledgeChunk chunk, KnowledgeModels.ValidKnowledge knowledge,
                         String model, String promptVersion) {

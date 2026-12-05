@@ -19,7 +19,7 @@ public class EnrichmentChunkRepository {
                         SELECT id, content_hash, content, chunk_type
                         FROM document_chunks
                         WHERE source_version_id = :sourceVersionId
-                          AND (enrichment_status = 'PENDING' OR enriched_at IS NULL)
+                          AND (enrichment_status IN ('PENDING', 'FAILED') OR enriched_at IS NULL)
                         ORDER BY chunk_index
                         """)
                 .param("sourceVersionId", sourceVersionId)
@@ -28,6 +28,11 @@ public class EnrichmentChunkRepository {
                         rs.getString("content_hash"),
                         rs.getString("content")))
                 .list();
+    }
+
+    public int total(UUID sourceVersionId) {
+        return jdbc.sql("SELECT count(*) FROM document_chunks WHERE source_version_id = :sourceVersionId")
+                .param("sourceVersionId", sourceVersionId).query(Integer.class).single();
     }
 
     public void succeeded(EnrichmentChunk chunk, ChunkEnrichment enrichment, String model, String promptVersion) {

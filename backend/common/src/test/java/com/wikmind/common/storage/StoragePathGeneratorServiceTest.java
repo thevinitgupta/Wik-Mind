@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 class StoragePathGeneratorServiceTest {
 
@@ -25,5 +26,12 @@ class StoragePathGeneratorServiceTest {
         assertThat(generator.source(WS, SV, "README")).isEqualTo(BASE);
         assertThat(generator.source(WS, SV, "notes.")).isEqualTo(BASE);
         assertThat(generator.source(WS, SV, "evil.md/../x")).isEqualTo(BASE);
+    }
+
+    @Test
+    void derivesSimpleArtifactKeyUnderSourceVersion() {
+        assertThat(generator.derived(WS, SV, "structured-v1.json"))
+                .isEqualTo("workspaces/" + WS + "/sources/" + SV + "/derived/structured-v1.json");
+        assertThatIllegalArgumentException().isThrownBy(() -> generator.derived(WS, SV, "../other.json"));
     }
 }

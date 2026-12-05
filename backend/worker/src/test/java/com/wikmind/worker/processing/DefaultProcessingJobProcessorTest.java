@@ -62,10 +62,12 @@ class DefaultProcessingJobProcessorTest {
     void runsStagesFromCheckpointAndCompletes() {
         givenContext(1, ProcessingStage.EMBEDDING);
 
-        processor(recording(ProcessingStage.CHUNKING), recording(ProcessingStage.EMBEDDING), recording(ProcessingStage.INDEXING))
+        processor(recording(ProcessingStage.CHUNKING), recording(ProcessingStage.EMBEDDING),
+                recording(ProcessingStage.KNOWLEDGE_GRAPH), recording(ProcessingStage.INDEXING))
                 .process(event);
 
-        assertThat(executed).containsExactly(ProcessingStage.EMBEDDING, ProcessingStage.INDEXING);
+        assertThat(executed).containsExactly(ProcessingStage.EMBEDDING, ProcessingStage.KNOWLEDGE_GRAPH,
+                ProcessingStage.INDEXING);
         verify(lifecycle).complete(jobId, WORKER);
     }
 
