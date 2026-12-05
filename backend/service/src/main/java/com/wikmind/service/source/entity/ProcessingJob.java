@@ -62,6 +62,21 @@ public class ProcessingJob {
     @Column(name = "error_message", columnDefinition = "TEXT")
     private String errorMessage;
 
+    @Column(name = "next_attempt_at")
+    private Instant nextAttemptAt;
+
+    @Column(name = "locked_until")
+    private Instant lockedUntil;
+
+    @Column(name = "worker_id", length = 100)
+    private String workerId;
+
+    @Column(name = "last_error_code", length = 100)
+    private String lastErrorCode;
+
+    @Column(name = "failed_at")
+    private Instant failedAt;
+
     public static ProcessingJob queued(SourceVersion sourceVersion){
         ProcessingJob job = new ProcessingJob();
         job.sourceVersion = sourceVersion;

@@ -37,6 +37,13 @@ storage:
   bucket: wikmind
 
 wikmind:
+  processing:
+    max-attempts: 3
+    lease-duration: 10m
+    backoff:
+      initial: 30s
+      multiplier: 4
+      max: 30m
   ai:
 
     tasks:

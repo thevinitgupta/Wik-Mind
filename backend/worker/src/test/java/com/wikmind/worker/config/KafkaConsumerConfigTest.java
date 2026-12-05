@@ -19,7 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class KafkaConsumerConfigTest {
 
     private final ProcessingProperties properties = new ProcessingProperties(
-            new ProcessingProperties.Consumer(3, Duration.ofMinutes(30), 3, Duration.ofSeconds(5)));
+            new ProcessingProperties.Consumer(3, Duration.ofMinutes(30), 3, Duration.ofSeconds(5)),
+            3, new ProcessingProperties.Backoff(Duration.ofSeconds(30), 4, Duration.ofMinutes(30)), Duration.ofMinutes(10), 20);
 
     @Test
     void deserializesServicePayloadWithoutTypeHeaders() {

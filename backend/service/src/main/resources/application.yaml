@@ -48,6 +48,10 @@ storage:
   bucket: wikmind
 
 wikmind:
+  processing:
+    # Must match the worker's wikmind.processing.max-attempts.
+    max-attempts: 3
+    recovery-interval: 1m
   outbox:
     publish-interval: ${WIKMIND_OUTBOX_PUBLISH_INTERVAL:2s}
     recovery-interval: 1m
