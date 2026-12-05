@@ -15,8 +15,18 @@ public record ProcessingProperties(
         @DefaultValue("3") int maxAttempts,
         @DefaultValue Backoff backoff,
         @DefaultValue("10m") Duration leaseDuration,
-        @DefaultValue("20") int heartbeatEveryChunks
+        @DefaultValue("20") int heartbeatEveryChunks,
+        @DefaultValue Enrichment enrichment,
+        @DefaultValue Knowledge knowledge,
+        @DefaultValue Embedding embedding
 ) {
+    public ProcessingProperties(Consumer consumer, int maxAttempts, Backoff backoff,
+                                Duration leaseDuration, int heartbeatEveryChunks) {
+        this(consumer, maxAttempts, backoff, leaseDuration, heartbeatEveryChunks,
+                new Enrichment(true, 0.2), new Knowledge(true, 0.2),
+                new Embedding(32, 768, "search_document: "));
+    }
+
 
     /**
      * @param concurrency       listener threads; should equal the topic partition count
@@ -36,6 +46,25 @@ public record ProcessingProperties(
             @DefaultValue("30s") Duration initial,
             @DefaultValue("4") double multiplier,
             @DefaultValue("30m") Duration max
+    ) {
+    }
+
+    public record Enrichment(
+            @DefaultValue("true") boolean enabled,
+            @DefaultValue("0.2") double maxFailureRatio
+    ) {
+    }
+
+    public record Knowledge(
+            @DefaultValue("true") boolean enabled,
+            @DefaultValue("0.2") double maxFailureRatio
+    ) {
+    }
+
+    public record Embedding(
+            @DefaultValue("32") int batchSize,
+            @DefaultValue("768") int dimensions,
+            @DefaultValue("search_document: ") String documentPrefix
     ) {
     }
 }

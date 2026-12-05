@@ -39,12 +39,23 @@ storage:
 wikmind:
   processing:
     max-attempts: 3
+    enrichment:
+      enabled: true
+      max-failure-ratio: 0.2
+    knowledge:
+      enabled: true
+      max-failure-ratio: 0.2
+    embedding:
+      batch-size: 32
+      dimensions: 768
+      document-prefix: "search_document: "
     lease-duration: 10m
     backoff:
       initial: 30s
       multiplier: 4
       max: 30m
   ai:
+    max-concurrency: 2
 
     tasks:
 
