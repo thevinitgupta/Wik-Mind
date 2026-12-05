@@ -4,23 +4,25 @@ import {
   FileTextIcon,
   BrainIcon,
   ChatCircleTextIcon,
-  NoteIcon,
+  StackIcon,
 } from "@phosphor-icons/react";
 
 import { WorkspaceInsightCard } from "./insight-card";
+import { useWorkspaceInsights } from "@/lib/hooks/workspace/useWorkspaceInsights";
 
 interface WorkspaceInsightsProps {
-  sourceCount: number;
+  workspaceId: string;
 }
 
 export function WorkspaceInsights({
-  sourceCount,
+  workspaceId,
 }: WorkspaceInsightsProps) {
+  const { data } = useWorkspaceInsights(workspaceId);
   return (
     <section className="workspace-insights-grid">
       <WorkspaceInsightCard
         title="Sources"
-        value={sourceCount}
+        value={data?.sources ?? 0}
         subtitle="PDFs • URLs • Text"
         accentClass="bg-emerald-500/15 text-emerald-400"
         icon={
@@ -32,8 +34,8 @@ export function WorkspaceInsights({
       />
 
       <WorkspaceInsightCard
-        title="Topics"
-        value={18}
+        title="Concepts"
+        value={data?.concepts ?? 0}
         subtitle="Knowledge Concepts"
         accentClass="bg-violet-500/15 text-violet-400"
         icon={
@@ -46,7 +48,7 @@ export function WorkspaceInsights({
 
       <WorkspaceInsightCard
         title="Claims"
-        value={64}
+        value={data?.claims ?? 0}
         subtitle="Knowledge Units"
         accentClass="bg-amber-500/15 text-amber-400"
         icon={
@@ -58,12 +60,12 @@ export function WorkspaceInsights({
       />
 
       <WorkspaceInsightCard
-        title="Notes"
-        value={8}
-        subtitle="Personal Notes"
+        title="Chunks"
+        value={data?.chunks ?? 0}
+        subtitle="Searchable chunks"
         accentClass="bg-sky-500/15 text-sky-400"
         icon={
-          <NoteIcon
+          <StackIcon
             size={24}
             weight="duotone"
           />
