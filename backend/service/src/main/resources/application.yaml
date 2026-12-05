@@ -46,3 +46,15 @@ storage:
   secret-key: ${S3_SECRET_KEY}
   region: us-east-1
   bucket: wikmind
+
+wikmind:
+  outbox:
+    publish-interval: ${WIKMIND_OUTBOX_PUBLISH_INTERVAL:2s}
+    recovery-interval: 1m
+    retry:
+      initial-delay: 5s
+      max-delay: 15m
+  kafka:
+    replication-factor: 1
+    processing-jobs:
+      partitions: 3

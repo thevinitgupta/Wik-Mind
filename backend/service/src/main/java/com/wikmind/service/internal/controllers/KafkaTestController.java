@@ -1,6 +1,6 @@
 package com.wikmind.service.internal.controllers;
 
-import com.wikmind.service.common.entity.dto.ProcessingJobQueuedEvent;
+import com.wikmind.common.event.ProcessingJobQueuedEvent;
 import org.springframework.http.ResponseEntity;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.web.bind.annotation.PostMapping;

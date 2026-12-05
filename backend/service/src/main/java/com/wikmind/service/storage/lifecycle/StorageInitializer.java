@@ -1,7 +1,7 @@
 package com.wikmind.service.storage.lifecycle;
 
-import com.wikmind.service.storage.config.StorageProperties;
-import com.wikmind.service.storage.exception.StorageInitializationException;
+import com.wikmind.common.storage.config.StorageProperties;
+import com.wikmind.common.storage.exception.StorageInitializationException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;

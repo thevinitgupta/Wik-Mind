@@ -1,12 +1,15 @@
 package com.wikmind.service.common.service;
 
 import com.wikmind.service.common.entity.OutboxEvent;
-import com.wikmind.service.common.entity.enums.OutboxEventType;
-import com.wikmind.service.common.entity.enums.OutboxStatus;
+import com.wikmind.common.outbox.OutboxEventType;
+import com.wikmind.common.outbox.OutboxStatus;
 import com.wikmind.service.common.repository.OutboxEventRepository;
+import com.wikmind.service.common.service.publisher.OutboxRetryBackoff;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -15,9 +18,15 @@ import java.util.UUID;
 public class OutboxStateService {
     private static final int LOCKED_LEASE_DURATION_SECONDS = 120;
     private final OutboxEventRepository outboxEventRepository;
+    private final OutboxRetryBackoff retryBackoff;
 
-    public OutboxStateService(OutboxEventRepository outboxEventRepository) {
+    public OutboxStateService(
+            OutboxEventRepository outboxEventRepository,
+            @Value("${wikmind.outbox.retry.initial-delay:5s}") Duration initialDelay,
+            @Value("${wikmind.outbox.retry.max-delay:15m}") Duration maxDelay
+    ) {
         this.outboxEventRepository = outboxEventRepository;
+        this.retryBackoff = new OutboxRetryBackoff(initialDelay, maxDelay);
     }
 
     @Transactional
@@ -53,7 +62,6 @@ public class OutboxStateService {
     }
 
     private Instant calculateNextAttemptAt(OutboxEvent event) {
-        // TODO: Make this exponential backoff strategy with failure catching
-        return Instant.now().plusSeconds(1000);
+        return Instant.now().plus(retryBackoff.delayFor(event.getAttemptCount()));
     }
 }

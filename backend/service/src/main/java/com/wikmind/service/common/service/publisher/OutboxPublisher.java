@@ -1,7 +1,7 @@
 package com.wikmind.service.common.service.publisher;
 
 import com.wikmind.service.common.entity.OutboxEvent;
-import com.wikmind.service.common.entity.dto.ProcessingJobQueuedEvent;
+import com.wikmind.common.event.ProcessingJobQueuedEvent;
 import com.wikmind.service.common.service.OutboxStateService;
 import com.wikmind.service.common.service.ProcessingJobEventProducer;
 import com.wikmind.service.common.utils.JSONUtils;
@@ -10,7 +10,6 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 @Service
 @Slf4j
@@ -28,7 +27,7 @@ public class OutboxPublisher {
         this.jsonUtils = jsonUtils;
     }
 
-    @Scheduled(fixedDelay = 10, timeUnit = TimeUnit.MINUTES)
+    @Scheduled(fixedDelayString = "${wikmind.outbox.publish-interval:2s}")
     public void publishPendingOutboxProcessingJobEvents() {
         List<OutboxEvent> events = outboxStateService.claimProcessingJobEvents(PUBLISHING_BATCH_SIZE);
         for (OutboxEvent outboxEvent : events) {
@@ -44,7 +43,7 @@ public class OutboxPublisher {
         }
     }
 
-    @Scheduled(fixedDelay = 20, timeUnit = TimeUnit.MINUTES)
+    @Scheduled(fixedDelayString = "${wikmind.outbox.recovery-interval:1m}")
     public void recoverExpiredPublishingEvents() {
         int recovered =
                 outboxStateService
@@ -58,3 +57,4 @@ public class OutboxPublisher {
         }
     }
 }
+

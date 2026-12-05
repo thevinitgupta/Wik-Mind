@@ -1,11 +1,12 @@
 package com.wikmind.service.common.service;
 
 import com.wikmind.service.common.entity.OutboxEvent;
-import com.wikmind.service.common.entity.dto.ProcessingJobQueuedEvent;
-import com.wikmind.service.common.entity.enums.OutboxAggregateType;
-import com.wikmind.service.common.entity.enums.OutboxEventType;
+import com.wikmind.common.event.ProcessingJobQueuedEvent;
+import com.wikmind.common.outbox.OutboxAggregateType;
+import com.wikmind.common.outbox.OutboxEventType;
 import com.wikmind.service.common.repository.OutboxEventRepository;
 import com.wikmind.service.common.utils.JSONUtils;
+import com.wikmind.service.common.utils.ProcessingJobEventMapper;
 import com.wikmind.service.source.entity.ProcessingJob;
 import org.springframework.stereotype.Service;
 
@@ -25,7 +26,7 @@ public class OutboxService {
         UUID eventId = UUID.randomUUID();
 
         ProcessingJobQueuedEvent event =
-                ProcessingJobQueuedEvent.from(
+                ProcessingJobEventMapper.toQueuedEvent(
                         eventId,
                         savedJob
                 );

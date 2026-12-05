@@ -1,8 +1,8 @@
 package com.wikmind.service.common.repository;
 
 import com.wikmind.service.common.entity.OutboxEvent;
-import com.wikmind.service.common.entity.enums.OutboxEventType;
-import com.wikmind.service.common.entity.enums.OutboxStatus;
+import com.wikmind.common.outbox.OutboxEventType;
+import com.wikmind.common.outbox.OutboxStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

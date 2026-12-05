@@ -1,7 +1,7 @@
 package com.wikmind.service.source.entity;
 
-import com.wikmind.service.source.entity.enums.ProcessingStage;
-import com.wikmind.service.source.entity.enums.ProcessingStatus;
+import com.wikmind.common.processing.ProcessingStage;
+import com.wikmind.common.processing.ProcessingStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

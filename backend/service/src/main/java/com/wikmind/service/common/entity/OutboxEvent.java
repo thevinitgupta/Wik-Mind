@@ -1,8 +1,8 @@
 package com.wikmind.service.common.entity;
 
-import com.wikmind.service.common.entity.enums.OutboxAggregateType;
-import com.wikmind.service.common.entity.enums.OutboxEventType;
-import com.wikmind.service.common.entity.enums.OutboxStatus;
+import com.wikmind.common.outbox.OutboxAggregateType;
+import com.wikmind.common.outbox.OutboxEventType;
+import com.wikmind.common.outbox.OutboxStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
