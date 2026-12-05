@@ -150,4 +150,9 @@
   .workspace-insights-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+
+  .status-ready, .stage-done { border-color: color-mix(in oklab, rgb(34 197 94) 35%, transparent); background: rgb(34 197 94 / 10%); }
+  .status-processing, .status-uploaded, .stage-active { border-color: color-mix(in oklab, rgb(245 158 11) 35%, transparent); background: rgb(245 158 11 / 10%); }
+  .status-failed, .stage-failed { border-color: color-mix(in oklab, rgb(239 68 68) 35%, transparent); background: rgb(239 68 68 / 10%); }
+  .status-pending, .stage-pending { background: rgb(148 163 184 / 10%); }
 }
