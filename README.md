@@ -9,7 +9,7 @@
 ![Status](https://img.shields.io/badge/status-active-success)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Java](https://img.shields.io/badge/Java-21-orange) ![Spring
-Boot](https://img.shields.io/badge/Spring_Boot-3.x-green)
+Boot](https://img.shields.io/badge/Spring_Boot-4.x-green)
 ![Next.js](https://img.shields.io/badge/Next.js-15-black)
 
 
@@ -34,10 +34,10 @@ Boot](https://img.shields.io/badge/Spring_Boot-3.x-green)
   Layer      Technology
   ---------- -------------------------------------------------------
   Frontend   Next.js, React, TanStack Query, Zustand, Tailwind CSS
-  Backend    Spring Boot, Spring AI, Spring Security
-  Database   PostgreSQL
+  Backend    Spring Boot 4, Spring AI, Spring Security, Kafka worker
+  Database   PostgreSQL with pgvector and full-text search
   Cache      Redis
-  Future     pgvector, Neo4j, Ollama, Elasticsearch
+  AI         Ollama, model-scoped embeddings
 
 ------------------------------------------------------------------------
 
@@ -48,7 +48,9 @@ apps/
   web/
 
 backend/
-  api/
+  common/
+  service/
+  worker/
 
 libraries/
   prompts/
@@ -105,7 +107,8 @@ cd wik-mind
 ### Run
 
 ``` bash
-docker compose up --build
+cd infrastructure/docker
+docker compose -f compose.yaml -f compose.kafka.yaml -f compose.storage.yaml -f compose.app.yaml up --build
 ```
 
 ------------------------------------------------------------------------

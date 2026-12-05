@@ -19,6 +19,11 @@ services:
     volumes:
       - wikmind-storage-data:/data
       - ./seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8333/status"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
 
 volumes:
   wikmind-storage-data:

@@ -30,3 +30,8 @@ jobs:
       # Unit tests (surefire) + Testcontainers integration tests (failsafe, *IT); Docker is available on GitHub runners.
       - name: Build and verify
         run: mvn -B -ntp -f backend/pom.xml verify
+
+      - name: Build application images
+        run: |
+          docker build -f backend/service/Dockerfile -t wikmind-service:${{ github.sha }} backend
+          docker build -f backend/worker/Dockerfile -t wikmind-worker:${{ github.sha }} backend

@@ -125,7 +125,7 @@ public class KafkaConsumerConfig {
     /**
      * The DLT has fewer partitions than the source topic, so let the producer choose the partition.
      */
-    static TopicPartition deadLetterDestination(ConsumerRecord<?, ?> record, Exception exception) {
+    public static TopicPartition deadLetterDestination(ConsumerRecord<?, ?> record, Exception exception) {
         return new TopicPartition(KafkaTopics.PROCESSING_JOBS_DLT, -1);
     }
 }
