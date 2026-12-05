@@ -1,6 +1,7 @@
 package com.wikmind.worker.storage;
 
 import com.wikmind.common.storage.ObjectStorageService;
+import com.wikmind.common.storage.dto.StorageDownload;
 import com.wikmind.worker.processing.ProcessingContext;
 import com.wikmind.worker.processing.failure.NonRetryableProcessingException;
 import com.wikmind.worker.processing.failure.RetryableProcessingException;
