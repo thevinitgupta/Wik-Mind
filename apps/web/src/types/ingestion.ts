@@ -14,7 +14,7 @@ export interface IngestionCounts {
 }
 export interface IngestionDocument { title: string; pageCount: number | null; charCount: number; parser: string }
 export interface SourceProcessing {
-  version: ProcessingVersion; job: ProcessingJob; stages: ProcessingStage[];
+  version: ProcessingVersion; job: ProcessingJob | null; stages: ProcessingStage[];
   counts: IngestionCounts; document: IngestionDocument | null;
 }
 export interface SourceChunk {

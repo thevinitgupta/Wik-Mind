@@ -31,6 +31,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
       - name: Build web image
         working-directory: .
         run: docker build -t wikmind-web:${{ github.sha }} apps/web

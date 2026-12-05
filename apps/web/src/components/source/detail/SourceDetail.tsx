@@ -44,7 +44,7 @@ export function ErrorPanel({ errorCode, errorMessage }: { errorCode: string | nu
 
 export function RetryPanel({ nextAttemptAt }: { nextAttemptAt: string }) {
   const target = new Date(nextAttemptAt).getTime();
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(timer); }, []);
   const seconds = Math.max(0, Math.ceil((target - now) / 1000));
   return <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm" role="status">
@@ -109,10 +109,10 @@ export default function SourceDetail({ workspaceId, sourceId, highlightedChunk }
     </nav>
     <section id={`panel-${tab}`} role="tabpanel" className="space-y-6">
       {tab === "overview" && <>
-        {data.version.status === "FAILED" && <ErrorPanel errorCode={data.job.errorCode} errorMessage={data.job.errorMessage} />}
-        {data.job.status === "QUEUED" && data.job.nextAttemptAt && <RetryPanel nextAttemptAt={data.job.nextAttemptAt} />}
+        {data.version.status === "FAILED" && <ErrorPanel errorCode={data.job?.errorCode ?? null} errorMessage={data.job?.errorMessage ?? null} />}
+        {data.job?.status === "QUEUED" && data.job.nextAttemptAt && <RetryPanel nextAttemptAt={data.job.nextAttemptAt} />}
         <div><h2 className="mb-3 font-semibold">Processing timeline</h2><ProcessingTimeline stages={data.stages} /></div>
-        <p className="text-sm text-muted-foreground">Attempt {data.job.attempt} of {data.job.maxAttempts} · Started {data.job.startedAt ? new Date(data.job.startedAt).toLocaleString() : "—"} · Completed {data.job.completedAt ? new Date(data.job.completedAt).toLocaleString() : "—"}</p>
+        <p className="text-sm text-muted-foreground">Attempt {data.job?.attempt ?? 0} of {data.job?.maxAttempts ?? "—"} · Started {data.job?.startedAt ? new Date(data.job.startedAt).toLocaleString() : "—"} · Completed {data.job?.completedAt ? new Date(data.job.completedAt).toLocaleString() : "—"}</p>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{counts.map(([key, value]) => <div className="rounded-xl border bg-card p-4" key={key}><span className="block text-2xl font-semibold">{value}</span><span className="text-sm capitalize text-muted-foreground">{key.replace(/([A-Z])/g, " $1")}</span></div>)}</div>
       </>}
       {!ready && tab !== "overview" && <div className="rounded-xl border border-dashed p-10 text-center"><h2 className="font-medium">Source is not ready</h2><p className="mt-1 text-sm text-muted-foreground">Results will appear here after processing completes.</p></div>}
