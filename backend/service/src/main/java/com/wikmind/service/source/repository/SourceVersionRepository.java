@@ -21,12 +21,19 @@ public interface SourceVersionRepository extends JpaRepository<SourceVersion, UU
             Integer versionNumber
     );
 
-    @Query("""
+    @Query(value = """
         select sv from SourceVersion sv
+        JOIN FETCH sv.source s
+        JOIN FETCH s.workspace
         LEFT JOIN ProcessingJob pj
         ON sv.id = pj.sourceVersion.id
         WHERE sv.status = 'UPLOADED' AND pj.id IS NULL
         ORDER BY sv.createdAt DESC
+    """, countQuery = """
+        select count(sv) from SourceVersion sv
+        LEFT JOIN ProcessingJob pj
+        ON sv.id = pj.sourceVersion.id
+        WHERE sv.status = 'UPLOADED' AND pj.id IS NULL
     """)
     Page<SourceVersion> findAllSourceVersionsWithNoProcessingJobs(Pageable pageable);
 

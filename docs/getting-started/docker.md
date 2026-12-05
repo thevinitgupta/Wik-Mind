@@ -24,6 +24,7 @@ docker compose \
   -f compose.yaml \
   -f compose.storage.yaml \
   -f compose.kafka.yaml \
+  -f compose.app.yaml \
   up -d
 ```
 
@@ -33,10 +34,15 @@ docker compose \
 docker ps
 ```
 
+Copy `.env.example` to `.env` and set the OAuth credentials and non-development passwords before
+starting the application services. `compose.app.yaml` includes the service, scalable worker, Ollama,
+and one-shot model initialization.
+
 Expected containers:
 
 - wikmind-postgres
 - wikmind-storage
+- wikmind service and worker
 
 Verify S3 endpoint:
 

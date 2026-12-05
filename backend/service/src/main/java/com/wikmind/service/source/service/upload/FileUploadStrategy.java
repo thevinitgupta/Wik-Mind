@@ -3,11 +3,11 @@ package com.wikmind.service.source.service.upload;
 import com.wikmind.service.source.entity.SourceVersion;
 import com.wikmind.service.source.entity.enums.SourceType;
 import com.wikmind.service.source.service.validator.FileValidator;
-import com.wikmind.service.storage.dto.StorageObject;
-import com.wikmind.service.storage.dto.StorageUpload;
-import com.wikmind.service.storage.exception.StorageUploadException;
-import com.wikmind.service.storage.service.ObjectStorageService;
-import com.wikmind.service.storage.service.StoragePathGeneratorService;
+import com.wikmind.common.storage.dto.StorageObject;
+import com.wikmind.common.storage.dto.StorageUpload;
+import com.wikmind.common.storage.exception.StorageUploadException;
+import com.wikmind.common.storage.ObjectStorageService;
+import com.wikmind.common.storage.StoragePathGeneratorService;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -39,7 +39,7 @@ public class FileUploadStrategy implements SourceUploadStrategy {
         // PROCESSING STATUS IS RESERVED FOR INGESTION QUEUE, NOT HERE
 //        sourceVersion.markProcessing();
 
-        String storageKey = storagePathGenerator.source(sourceVersion.getSource().getWorkspace().getId(), sourceVersion.getId(), file.getContentType());
+        String storageKey = storagePathGenerator.source(sourceVersion.getSource().getWorkspace().getId(), sourceVersion.getId(), file.getOriginalFilename());
 
         try (InputStream inputStream = file.getInputStream()) {
 

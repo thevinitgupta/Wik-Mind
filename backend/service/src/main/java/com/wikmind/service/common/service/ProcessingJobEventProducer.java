@@ -1,7 +1,7 @@
 package com.wikmind.service.common.service;
 
-import com.wikmind.service.common.constants.KafkaTopics;
-import com.wikmind.service.common.entity.dto.ProcessingJobQueuedEvent;
+import com.wikmind.common.kafka.KafkaTopics;
+import com.wikmind.common.event.ProcessingJobQueuedEvent;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Service;
