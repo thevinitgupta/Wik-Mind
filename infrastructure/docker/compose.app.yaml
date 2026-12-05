@@ -13,6 +13,9 @@ services:
       S3_SECRET_KEY: ${S3_SECRET_KEY:-wikmind-secret}
       GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:?Set GOOGLE_OAUTH_CLIENT_ID}
       GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:?Set GOOGLE_OAUTH_CLIENT_SECRET}
+      ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-http://localhost:3000}
+      LOGIN_SUCCESS_URL: ${LOGIN_SUCCESS_URL:-http://localhost:3000/dashboard}
+      LOGIN_FAILURE_URL: ${LOGIN_FAILURE_URL:-http://localhost:3000/login?error=true}
     ports:
       - "${SERVICE_PORT:-8080}:8080"
     depends_on:
@@ -21,6 +24,26 @@ services:
       kafka:
         condition: service_healthy
       seaweedfs:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8080; printf 'GET /actuator/health/readiness HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3; grep -q 200 <&3"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+
+  web:
+    build:
+      context: ../../apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_BASE_URL: ${NEXT_PUBLIC_BASE_URL:-http://localhost:8080}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      service:
         condition: service_healthy
     restart: unless-stopped
 

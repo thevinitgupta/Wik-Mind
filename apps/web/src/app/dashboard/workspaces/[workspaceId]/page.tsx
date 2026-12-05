@@ -80,7 +80,7 @@ export default function WorkspacesPage({
 
       {/* Insights */}
       <section>
-        <WorkspaceInsights sourceCount={sourceData?.totalElements ?? 0} />
+        <WorkspaceInsights workspaceId={workspaceId} />
       </section>
 
       {/* Sources */}

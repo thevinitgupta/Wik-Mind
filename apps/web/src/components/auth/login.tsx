@@ -3,11 +3,10 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { GoogleLogoIcon, GithubLogoIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils/tw";
-import httpClient from "@/lib/httpClient";
 
 function Login() {
   const handleAuthWithGoogle = () => {
-    window.location.href = "http://localhost:8080/oauth2/authorization/google";
+    window.location.href = `${process.env.NEXT_PUBLIC_BASE_URL}/oauth2/authorization/google`;
   };
   return (
     <div

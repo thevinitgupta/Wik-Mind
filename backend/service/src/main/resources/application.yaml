@@ -36,14 +36,14 @@ spring:
       observation-enabled: true
   ai:
     ollama:
-      base-url: http://localhost:11434
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
 
       chat:
         options:
           model: mistral:7b
-    embedding:
-      options:
-        model: text-embedding-3-large
+      embedding:
+        options:
+          model: nomic-embed-text
 storage:
   endpoint: ${S3_ENDPOINT}
   access-key: ${S3_ACCESS_KEY}
@@ -56,6 +56,10 @@ wikmind:
     # Must match the worker's wikmind.processing.max-attempts.
     max-attempts: 3
     recovery-interval: 1m
+  search:
+    embedding-model-id: 6f0ecf77-25f1-4a6b-90ae-f6f2dbeedb50
+    max-limit: 50
+    embedding-timeout: 3s
   outbox:
     publish-interval: ${WIKMIND_OUTBOX_PUBLISH_INTERVAL:2s}
     recovery-interval: 1m

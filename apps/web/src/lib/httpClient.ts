@@ -3,7 +3,7 @@ import Axios from "axios";
 let refreshPromise: Promise<void> | null = null;
 
 const httpClient = Axios.create({
-  baseURL: process.env.NEXT_PUBLIC_BASE_URL!,
+  baseURL: process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:8080",
   headers: {
     "X-Requested-With": "XMLHttpRequest",
     "Content-Type": "application/json",
@@ -13,7 +13,7 @@ const httpClient = Axios.create({
 });
 
 export const backendClient = Axios.create({
-  baseURL: process.env.NEXT_PUBLIC_BASE_URL!,
+  baseURL: process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:8080",
   headers: {
     "X-Requested-With": "XMLHttpRequest",
     "Content-Type": "application/json",

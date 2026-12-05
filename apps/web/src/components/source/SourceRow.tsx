@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 import { formatDate } from "@/lib/utils/date";
 import { SourceResponse, SourceStatus } from "@/types/source";
@@ -107,7 +108,12 @@ export function SourceRow({
         {/* Source information */}
 
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">{source.name}</p>
+          <Link
+            className="truncate font-medium hover:underline focus-visible:underline"
+            href={`/dashboard/workspaces/${workspaceId}/sources/${source.id}`}
+          >
+            {source.name}
+          </Link>
 
           <div
             className="

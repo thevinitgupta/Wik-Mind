@@ -3,6 +3,7 @@ package com.wikmind.service.common;
 import com.wikmind.service.common.exceptions.workspace.WorkspaceAccessDeniedException;
 import com.wikmind.service.common.exceptions.workspace.WorkspaceActionDeniedException;
 import com.wikmind.service.common.exceptions.workspace.WorkspaceNotFoundException;
+import com.wikmind.service.common.exceptions.workspace.ResourceNotFoundException;
 import com.wikmind.service.source.exceptions.DuplicateSourceException;
 import com.wikmind.service.source.exceptions.InvalidSourceException;
 import org.slf4j.Logger;
@@ -67,9 +68,20 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<String> resourceNotFoundHandler(ResourceNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Not found");
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<String> badRequestHandler(IllegalArgumentException ex) {
+        return ResponseEntity.badRequest().body(ex.getMessage());
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> authenticationServiceHandler(Exception ex){
         LOG.error("Unhandled exception : ", ex);
         return ResponseEntity.internalServerError().body("It's not you, it's us. Please wait and retry");
     }
 }
+

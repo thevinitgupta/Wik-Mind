@@ -9,6 +9,7 @@ import com.wikmind.service.source.entity.dto.CreateSourceVersionRequest;
 import com.wikmind.service.source.entity.dto.SourceResponse;
 import com.wikmind.service.source.exceptions.SourceUploadException;
 import com.wikmind.service.source.repository.SourceRepository;
+import com.wikmind.service.source.repository.SourceProcessingRepository;
 import com.wikmind.service.source.repository.SourceVersionRepository;
 import com.wikmind.service.source.service.registry.SourceUploadStrategyRegistry;
 import com.wikmind.service.source.service.upload.SourceUploadStrategy;
@@ -16,6 +17,7 @@ import com.wikmind.service.source.utils.SourceMapper;
 import com.wikmind.service.source.utils.SourceNameUtil;
 import com.wikmind.service.workspace.entity.Workspace;
 import com.wikmind.service.workspace.repository.WorkspaceRepository;
+import com.wikmind.service.workspace.service.WorkspaceAccessValidator;
 import org.jspecify.annotations.NonNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -34,8 +36,10 @@ public class SourceService {
     private final SourceMapper sourceMapper;
     private final SHA256ChecksumService checksumService;
     private final SourceVersionService sourceVersionService;
+    private final WorkspaceAccessValidator workspaceAccessValidator;
+    private final SourceProcessingRepository sourceProcessingRepository;
 
-    public SourceService(SourceUploadStrategyRegistry sourceUploadStrategyRegistry, WorkspaceRepository workspaceRepository, SourceRepository sourceRepository, SourceNameUtil sourceNameUtil, SourceMapper sourceMapper, SHA256ChecksumService checksumService, SourceVersionService sourceVersionService) {
+    public SourceService(SourceUploadStrategyRegistry sourceUploadStrategyRegistry, WorkspaceRepository workspaceRepository, SourceRepository sourceRepository, SourceNameUtil sourceNameUtil, SourceMapper sourceMapper, SHA256ChecksumService checksumService, SourceVersionService sourceVersionService, WorkspaceAccessValidator workspaceAccessValidator, SourceProcessingRepository sourceProcessingRepository) {
         this.sourceUploadStrategyRegistry = sourceUploadStrategyRegistry;
         this.workspaceRepository = workspaceRepository;
         this.sourceRepository = sourceRepository;
@@ -43,6 +47,8 @@ public class SourceService {
         this.sourceMapper = sourceMapper;
         this.checksumService = checksumService;
         this.sourceVersionService = sourceVersionService;
+        this.workspaceAccessValidator = workspaceAccessValidator;
+        this.sourceProcessingRepository = sourceProcessingRepository;
     }
 
     @Transactional
@@ -50,7 +56,7 @@ public class SourceService {
 
         Workspace workspace = workspaceRepository.findById(workspaceId).orElseThrow(() -> new WorkspaceNotFoundException("Workspace with ID " + workspaceId + " does not exist"));
 
-        validateWorkspaceAccess(workspace, userId);
+        workspaceAccessValidator.assertWorkspaceAccess(workspace, userId);
 
         String sourceName = sourceNameUtil.fetchNameFromCreationRequest(createSourceRequest);
 
@@ -82,17 +88,12 @@ public class SourceService {
     public Page<SourceResponse> getSourcesForWorkspace(UUID workspaceId, UUID userId, Pageable pageable) {
         Workspace workspace = workspaceRepository.findById(workspaceId).orElseThrow(() -> new WorkspaceNotFoundException("Workspace with ID " + workspaceId + " does not exist"));
 
-        validateWorkspaceAccess(workspace, userId);
+        workspaceAccessValidator.assertWorkspaceAccess(workspace, userId);
 
         Page<Source> sources = sourceRepository.findByWorkspaceId(workspaceId, pageable);
-
-        return sources.map(sourceMapper::toResponse);
-    }
-
-    private void validateWorkspaceAccess(@NonNull Workspace workspace, UUID userId) {
-
-        if (!workspace.getOwner().getId().equals(userId)) {
-            throw new WorkspaceActionDeniedException("Unauthorized user trying to access workspace: " + workspace.getId());
-        }
+        var jobs = sourceProcessingRepository.findJobs(sources.getContent().stream()
+                .filter(source -> source.getLatestVersion() != null)
+                .map(source -> source.getLatestVersion().getId()).toList());
+        return sources.map(source -> sourceMapper.toResponse(source, jobs));
     }
 }

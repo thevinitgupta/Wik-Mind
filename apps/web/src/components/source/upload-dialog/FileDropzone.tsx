@@ -1,6 +1,6 @@
 "use client";
 
-import { Controller, FieldValues, Path, UseFormReturn } from "react-hook-form";
+import { Controller, FieldPathValue, FieldValues, Path, UseFormReturn } from "react-hook-form";
 
 import { CloudArrowUpIcon, FileTxtIcon, XIcon } from "@phosphor-icons/react";
 
@@ -45,7 +45,7 @@ const FileDropzone = <T extends FieldValues>({
         const onFileSelected = (selectedFile?: File) => {
           if (!selectedFile) return;
 
-          form.setValue(name, selectedFile as any, {
+          form.setValue(name, selectedFile as FieldPathValue<T, Path<T>>, {
             shouldDirty: true,
             shouldTouch: true,
             shouldValidate: true,
@@ -53,7 +53,7 @@ const FileDropzone = <T extends FieldValues>({
         };
 
         const removeFile = () => {
-          form.setValue(name, undefined as any, {
+          form.setValue(name, undefined as FieldPathValue<T, Path<T>>, {
             shouldDirty: true,
             shouldTouch: true,
             shouldValidate: true,

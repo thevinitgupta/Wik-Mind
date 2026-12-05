@@ -24,6 +24,7 @@ Boot](https://img.shields.io/badge/Spring_Boot-4.x-green)
 -   🕸️ Interactive knowledge graph
 -   🔍 Semantic search
 -   📚 Source citations & evidence tracking
+-   📊 Live ingestion status, source inspection, chunk and knowledge viewers
 -   ⚖️ Contradiction detection *(planned)*
 -   👥 Multi-workspace collaboration *(planned)*
 

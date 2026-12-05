@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { fetchWorkspaceSources } from "@/service/source.service";
 import { SourceSort } from "@/types/source";
+import { isActiveStatus, pollingInterval } from "../polling";
 
 interface UseFetchSourcesProps {
   workspaceId: string;
@@ -36,5 +37,11 @@ export function useFetchSources({
     enabled: !!workspaceId,
 
     placeholderData: (previousData) => previousData,
+    refetchIntervalInBackground: false,
+    refetchInterval: (query) => {
+      const data = query.state.data as Awaited<ReturnType<typeof fetchWorkspaceSources>> | undefined;
+      if (!data?.content.some((source) => isActiveStatus(source.latestVersion?.status))) return false;
+      return pollingInterval("PROCESSING", query.state.dataUpdatedAt);
+    },
   });
 }

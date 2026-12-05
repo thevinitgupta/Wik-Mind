@@ -25,6 +25,11 @@ export interface SourceVersionSummary {
   mimeType?: string;
   size?: number;
   createdAt: string;
+  stage?: string | null;
+  attempt?: number | null;
+  maxAttempts?: number | null;
+  errorCode?: string | null;
+  nextAttemptAt?: string | null;
 }
 
 export interface SourceResponse {
