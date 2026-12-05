@@ -1,11 +1,13 @@
 package com.wikmind.worker.embedding;
 
 import com.wikmind.worker.config.ProcessingProperties;
+import com.wikmind.worker.observability.PipelineMetrics;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 
 @Service
 public class EmbeddingGenerationService {
@@ -13,13 +15,22 @@ public class EmbeddingGenerationService {
     private final EmbeddingService embeddingService;
     private final EmbeddingRepository repository;
     private final ProcessingProperties properties;
+    private final PipelineMetrics metrics;
 
     public EmbeddingGenerationService(EmbeddingModelRegistry registry, EmbeddingService embeddingService,
                                       EmbeddingRepository repository, ProcessingProperties properties) {
+        this(registry, embeddingService, repository, properties,
+                new PipelineMetrics(new SimpleMeterRegistry()));
+    }
+
+    public EmbeddingGenerationService(EmbeddingModelRegistry registry, EmbeddingService embeddingService,
+                                      EmbeddingRepository repository, ProcessingProperties properties,
+                                      PipelineMetrics metrics) {
         this.registry = registry;
         this.embeddingService = embeddingService;
         this.repository = repository;
         this.properties = properties;
+        this.metrics = metrics;
     }
 
     public EmbeddingGenerationResult generate(UUID sourceVersionId) {
@@ -41,6 +52,7 @@ public class EmbeddingGenerationService {
 
         List<String> inputs = toEmbed.stream().map(this::input).toList();
         List<EmbeddingResult> generated = embeddingService.embed(inputs);
+        metrics.embeddingBatch(inputs.size());
         if (generated.size() != toEmbed.size()) {
             throw new IllegalStateException("Embedding service result count differs from chunk count");
         }

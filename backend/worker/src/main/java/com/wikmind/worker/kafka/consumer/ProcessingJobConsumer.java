@@ -29,7 +29,8 @@ public class ProcessingJobConsumer {
         try (var ignoredEvent = MDC.putCloseable("eventId", event.eventId().toString());
              var ignoredJob = MDC.putCloseable("jobId", event.processingJobId().toString());
              var ignoredVersion = MDC.putCloseable("sourceVersionId", event.sourceVersionId().toString());
-             var ignoredWorkspace = MDC.putCloseable("workspaceId", event.workspaceId().toString())) {
+             var ignoredWorkspace = MDC.putCloseable("workspaceId", event.workspaceId().toString());
+             var ignoredAttempt = MDC.putCloseable("attempt", Integer.toString(event.attempt()))) {
             processor.process(event);
         }
     }

@@ -1,4 +1,6 @@
 spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
   application:
     name: wikmind
   datasource:
@@ -30,6 +32,8 @@ spring:
       properties:
         acks: all
         enable.idempotence: true
+    template:
+      observation-enabled: true
   ai:
     ollama:
       base-url: http://localhost:11434
@@ -62,3 +66,24 @@ wikmind:
     replication-factor: 1
     processing-jobs:
       partitions: 3
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState,db,kafka
+        liveness:
+          include: livenessState
+
+server:
+  shutdown: graceful
+
+logging:
+  structured:
+    format:
+      console: ecs

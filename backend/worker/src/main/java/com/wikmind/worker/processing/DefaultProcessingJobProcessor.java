@@ -3,6 +3,8 @@ package com.wikmind.worker.processing;
 import com.wikmind.common.event.ProcessingJobQueuedEvent;
 import com.wikmind.common.processing.ProcessingStage;
 import com.wikmind.worker.config.ProcessingProperties;
+import com.wikmind.worker.observability.PipelineMetrics;
+import io.micrometer.core.instrument.Timer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -14,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 
 /**
  * Claims a job, runs the stages from the persisted checkpoint stage onwards and records exactly one outcome.
@@ -28,13 +31,15 @@ public class DefaultProcessingJobProcessor implements ProcessingJobProcessor {
     private final RetryPolicy retryPolicy;
     private final Duration lease;
     private final String workerId;
+    private final PipelineMetrics metrics;
 
     public DefaultProcessingJobProcessor(
             ProcessingJobLifecycleRepository lifecycle,
             List<StageExecutor> stageExecutors,
-            ProcessingProperties properties
+            ProcessingProperties properties,
+            PipelineMetrics metrics
     ) {
-        this(lifecycle, stageExecutors, properties, defaultWorkerId());
+        this(lifecycle, stageExecutors, properties, defaultWorkerId(), metrics);
     }
 
     DefaultProcessingJobProcessor(
@@ -42,6 +47,17 @@ public class DefaultProcessingJobProcessor implements ProcessingJobProcessor {
             List<StageExecutor> stageExecutors,
             ProcessingProperties properties,
             String workerId
+    ) {
+        this(lifecycle, stageExecutors, properties, workerId,
+                new PipelineMetrics(new SimpleMeterRegistry()));
+    }
+
+    DefaultProcessingJobProcessor(
+            ProcessingJobLifecycleRepository lifecycle,
+            List<StageExecutor> stageExecutors,
+            ProcessingProperties properties,
+            String workerId,
+            PipelineMetrics metrics
     ) {
         this.lifecycle = lifecycle;
         for (StageExecutor executor : stageExecutors) {
@@ -52,6 +68,7 @@ public class DefaultProcessingJobProcessor implements ProcessingJobProcessor {
         this.retryPolicy = new RetryPolicy(properties.maxAttempts(), properties.backoff());
         this.lease = properties.leaseDuration();
         this.workerId = workerId;
+        this.metrics = metrics;
     }
 
     @Override
@@ -59,9 +76,11 @@ public class DefaultProcessingJobProcessor implements ProcessingJobProcessor {
         UUID jobId = event.processingJobId();
 
         if (!lifecycle.claim(jobId, event.attempt(), workerId, lease)) {
+            metrics.job("claim_rejected", null);
             log.debug("Skipping duplicate, stale or not-yet-due event {} (attempt {})", event.eventId(), event.attempt());
             return;
         }
+        metrics.job("claimed", null);
 
         Optional<ProcessingContext> loaded = lifecycle.loadContext(jobId);
         if (loaded.isEmpty()) {
@@ -90,8 +109,13 @@ public class DefaultProcessingJobProcessor implements ProcessingJobProcessor {
                 if (executor == null) {
                     throw new IllegalStateException("No StageExecutor registered for " + stage);
                 }
-                log.info("Running stage {} (attempt {})", stage, context.attempt());
-                executor.execute(context);
+                Timer.Sample timer = metrics.stageStarted();
+                try (var ignored = org.slf4j.MDC.putCloseable("stage", stage.name())) {
+                    log.info("Running stage {} (attempt {})", stage, context.attempt());
+                    executor.execute(context);
+                } finally {
+                    metrics.stageStopped(timer, stage);
+                }
             }
         } catch (LeaseLostException e) {
             throw e;
@@ -104,6 +128,7 @@ public class DefaultProcessingJobProcessor implements ProcessingJobProcessor {
             throw new LeaseLostException();
         }
         log.info("Processing job {} completed", jobId);
+        metrics.job("completed", null);
     }
 
     private void handleFailure(ProcessingContext context, RuntimeException failure) {
@@ -115,9 +140,11 @@ public class DefaultProcessingJobProcessor implements ProcessingJobProcessor {
         if (delay.isPresent()) {
             log.warn("Attempt {} of job {} failed ({}); retrying in {}", context.attempt(), context.jobId(), errorCode, delay.get(), failure);
             recorded = lifecycle.requeue(context.jobId(), workerId, delay.get(), errorCode, message);
+            metrics.job("requeued", errorCode);
         } else {
             log.error("Job {} failed permanently ({}) after attempt {}", context.jobId(), errorCode, context.attempt(), failure);
             recorded = lifecycle.fail(context.jobId(), workerId, errorCode, message);
+            metrics.job("failed", errorCode);
         }
         if (!recorded) {
             throw new LeaseLostException();

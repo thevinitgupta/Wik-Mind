@@ -3,6 +3,8 @@ package com.wikmind.worker.processing;
 import com.wikmind.common.event.ProcessingJobQueuedEvent;
 import com.wikmind.common.processing.ProcessingStage;
 import com.wikmind.worker.config.ProcessingProperties;
+import com.wikmind.worker.observability.PipelineMetrics;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import com.wikmind.worker.processing.failure.NonRetryableProcessingException;
 import com.wikmind.worker.processing.failure.ProcessingErrorCode;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,6 +40,7 @@ class DefaultProcessingJobProcessorTest {
     private final ProcessingJobQueuedEvent event = new ProcessingJobQueuedEvent(
             UUID.randomUUID(), jobId, UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), 0);
     private final List<ProcessingStage> executed = new ArrayList<>();
+    private final SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
 
     @BeforeEach
     void setUp() {
@@ -56,6 +59,8 @@ class DefaultProcessingJobProcessorTest {
 
         verify(lifecycle, never()).loadContext(any());
         assertThat(executed).isEmpty();
+        assertThat(meterRegistry.counter("wikmind.jobs.claim_rejected", "errorCode", "none").count())
+                .isEqualTo(1);
     }
 
     @Test
@@ -69,6 +74,8 @@ class DefaultProcessingJobProcessorTest {
         assertThat(executed).containsExactly(ProcessingStage.EMBEDDING, ProcessingStage.KNOWLEDGE_GRAPH,
                 ProcessingStage.INDEXING);
         verify(lifecycle).complete(jobId, WORKER);
+        assertThat(meterRegistry.counter("wikmind.jobs.completed", "errorCode", "none").count()).isEqualTo(1);
+        assertThat(meterRegistry.get("wikmind.stage.duration").timers()).isNotEmpty();
     }
 
     @Test
@@ -114,7 +121,8 @@ class DefaultProcessingJobProcessorTest {
     }
 
     private DefaultProcessingJobProcessor processor(StageExecutor... executors) {
-        return new DefaultProcessingJobProcessor(lifecycle, List.of(executors), properties, WORKER);
+        return new DefaultProcessingJobProcessor(lifecycle, List.of(executors), properties, WORKER,
+                new PipelineMetrics(meterRegistry));
     }
 
     private StageExecutor recording(ProcessingStage stage) {

@@ -1,4 +1,6 @@
 spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
   application:
     name: worker
   threads:
@@ -24,6 +26,7 @@ spring:
       max-poll-records: 1
     listener:
       ack-mode: record
+      observation-enabled: true
 
   ai:
     ollama:
@@ -81,3 +84,21 @@ wikmind:
 
       ollama:
         base-url: ${WIKMIND_AI_OLLAMA_BASE_URL:http://localhost:11434}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState,db,kafka,objectStorage
+        liveness:
+          include: livenessState
+
+logging:
+  structured:
+    format:
+      console: ecs

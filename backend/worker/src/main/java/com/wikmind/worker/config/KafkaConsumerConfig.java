@@ -25,6 +25,7 @@ import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
 import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
 import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
 import org.springframework.util.backoff.FixedBackOff;
+import com.wikmind.worker.observability.PipelineMetrics;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -79,7 +80,8 @@ public class KafkaConsumerConfig {
     @Bean
     public DefaultErrorHandler processingJobErrorHandler(
             KafkaTemplate<Object, Object> deadLetterKafkaTemplate,
-            ProcessingProperties processingProperties
+            ProcessingProperties processingProperties,
+            PipelineMetrics metrics
     ) {
         var recoverer = new DeadLetterPublishingRecoverer(deadLetterKafkaTemplate, KafkaConsumerConfig::deadLetterDestination);
 
@@ -91,6 +93,9 @@ public class KafkaConsumerConfig {
 
         // DeserializationException and friends are already non-retryable by default.
         var errorHandler = new DefaultErrorHandler(recoverer, backOff);
+        errorHandler.setRetryListeners((record, exception, deliveryAttempt) -> {
+            if (deliveryAttempt >= consumer.deliveryAttempts()) metrics.job("dlq", null);
+        });
         errorHandler.addNotRetryableExceptions(IllegalArgumentException.class);
         return errorHandler;
     }

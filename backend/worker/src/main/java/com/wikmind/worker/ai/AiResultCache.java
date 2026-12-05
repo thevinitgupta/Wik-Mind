@@ -2,6 +2,7 @@ package com.wikmind.worker.ai;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+import com.wikmind.worker.observability.PipelineMetrics;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.Optional;
@@ -10,18 +11,22 @@ import java.util.Optional;
 public class AiResultCache {
     private final JdbcClient jdbc;
     private final ObjectMapper objectMapper;
+    private final PipelineMetrics metrics;
 
-    public AiResultCache(JdbcClient jdbc, ObjectMapper objectMapper) {
+    public AiResultCache(JdbcClient jdbc, ObjectMapper objectMapper, PipelineMetrics metrics) {
         this.jdbc = jdbc;
         this.objectMapper = objectMapper;
+        this.metrics = metrics;
     }
 
     public <T> Optional<T> get(String key, Class<T> type) {
-        return jdbc.sql("SELECT result FROM ai_result_cache WHERE cache_key = :key")
+        Optional<T> result = jdbc.sql("SELECT result FROM ai_result_cache WHERE cache_key = :key")
                 .param("key", key)
                 .query(String.class)
                 .optional()
                 .map(value -> objectMapper.readValue(value, type));
+        if (result.isPresent()) metrics.aiCacheHit();
+        return result;
     }
 
     public void put(String key, String task, String model, String promptVersion, Object result) {
