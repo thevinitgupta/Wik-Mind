@@ -36,7 +36,8 @@ docker ps
 
 Copy `.env.example` to `.env` and set the OAuth credentials and non-development passwords before
 starting the application services. `compose.app.yaml` includes the service, scalable worker, Ollama,
-and one-shot model initialization.
+web UI, and one-shot model initialization. The browser UI is available at
+`http://localhost:3000`; the service remains at `http://localhost:8080`.
 
 Expected containers:
 
@@ -61,6 +62,16 @@ Master UI: http://localhost:9333
 Filer UI: http://localhost:8888
 
 Admin UI: http://localhost:23646
+
+## OAuth
+
+Configure the Google OAuth redirect URI as:
+
+`http://localhost:8080/login/oauth2/code/google`
+
+`NEXT_PUBLIC_*` values are inlined by Next.js at build time. After changing
+`NEXT_PUBLIC_BASE_URL` or `NEXT_PUBLIC_APP_URL`, rebuild the web image (for example,
+with `docker compose ... up --build web`).
 
 ## Stop
 
