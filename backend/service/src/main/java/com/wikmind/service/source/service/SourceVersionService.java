@@ -17,6 +17,7 @@ import com.wikmind.service.source.service.upload.SourceUploadStrategy;
 import com.wikmind.service.source.utils.SourceVersionMapper;
 import com.wikmind.service.workspace.entity.Workspace;
 import com.wikmind.service.workspace.repository.WorkspaceRepository;
+import com.wikmind.service.workspace.service.WorkspaceAccessValidator;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -36,8 +37,9 @@ public class SourceVersionService {
     private final SourceVersionMapper sourceVersionMapper;
     private final ProcessingJobRepository processingJobRepository;
     private final ProcessingJobService processingJobService;
+    private final WorkspaceAccessValidator workspaceAccessValidator;
 
-    public SourceVersionService(WorkspaceRepository workspaceRepository, SourceRepository sourceRepository, SourceVersionRepository sourceVersionRepository, SourceUploadStrategyRegistry sourceUploadStrategyRegistry, SHA256ChecksumService checksumService, SourceVersionMapper sourceVersionMapper, ProcessingJobRepository processingJobRepository, ProcessingJobService processingJobService) {
+    public SourceVersionService(WorkspaceRepository workspaceRepository, SourceRepository sourceRepository, SourceVersionRepository sourceVersionRepository, SourceUploadStrategyRegistry sourceUploadStrategyRegistry, SHA256ChecksumService checksumService, SourceVersionMapper sourceVersionMapper, ProcessingJobRepository processingJobRepository, ProcessingJobService processingJobService, WorkspaceAccessValidator workspaceAccessValidator) {
         this.workspaceRepository = workspaceRepository;
         this.sourceRepository = sourceRepository;
         this.sourceVersionRepository = sourceVersionRepository;
@@ -46,12 +48,13 @@ public class SourceVersionService {
         this.sourceVersionMapper = sourceVersionMapper;
         this.processingJobRepository = processingJobRepository;
         this.processingJobService = processingJobService;
+        this.workspaceAccessValidator = workspaceAccessValidator;
     }
 
     @Transactional
     public SourceVersionResponse createVersion(UUID workspaceId, UUID sourceId, CreateSourceVersionRequest request, UUID userId) {
         Workspace workspace = findWorkspace(workspaceId);
-        validateWorkspaceAccess(workspace, userId);
+        workspaceAccessValidator.assertWorkspaceAccess(workspace, userId);
 
         Source source = findSource(sourceId);
         validateSourceBelongsToWorkspace(source, workspaceId);
@@ -153,10 +156,4 @@ public class SourceVersionService {
     }
 
 
-    private void validateWorkspaceAccess(Workspace workspace, UUID userId) {
-
-        if (!workspace.getOwner().getId().equals(userId)) {
-            throw new WorkspaceActionDeniedException("Unauthorized user trying to access workspace: " + workspace.getId());
-        }
-    }
 }
